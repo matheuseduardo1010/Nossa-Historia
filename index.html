@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nossa História</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Caveat:wght@400;600;700&family=Pinyon+Script&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+
+:root{
+  --kraft:#e8d5b0;
+  --paper:#f5ead6;
+  --paper2:#fdf6e8;
+  --aged:#d4b896;
+  --ink:#3a2812;
+  --ink2:#5c3d1e;
+  --faded:#8b6545;
+  --tape:rgba(210,185,130,0.75);
+  --red:#8b2020;
+  --gold:#9a7535;
+  --gold2:#c4a04a;
+  --sepia-dark:#0e0906;
+  --sepia-mid:#6b4423;
+}
+
+/* ── TELAS ── */
+.screen{
+  position:fixed;
+  inset:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  transition:opacity 0.5s ease;
+}
+
+#screen1{z-index:10;background:var(--paper)}
+#screen2{z-index:5;background:var(--paper2);opacity:0;pointer-events:none}
+#screen2.active{opacity:1;pointer-events:auto;z-index:10}
+
+/* ── TRANSIÇÃO ── */
+#curtain{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:var(--sepia-dark);
+  opacity:0;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+}
+#curtain.show{opacity:1;pointer-events:auto}
+
+.curtain-line-top{
+  width:1px;height:0;
+  background:linear-gradient(to bottom,transparent,var(--gold2));
+  margin-bottom:32px;
+  transition:height 0.6s ease 0.3s;
+}
+.curtain-line-bot{
+  width:1px;height:0;
+  background:linear-gradient(to top,transparent,var(--gold2));
+  margin-top:32px;
+  transition:height 0.6s ease 0.3s;
+}
+#curtain.animate .curtain-line-top,
+#curtain.animate .curtain-line-bot{height:60px}
+
+.curtain-and{
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:0.85rem;
+  letter-spacing:7px;
+  color:var(--gold);
+  opacity:0;
+  transition:opacity 0.5s ease 0.7s;
+  margin-bottom:20px;
+}
+#curtain.animate .curtain-and{opacity:0.7}
+
+.curtain-main{
+  font-family:'Pinyon Script',cursive;
+  font-size:clamp(3.5rem,10vw,7rem);
+  color:var(--paper);
+  opacity:0;
+  transition:opacity 0.7s ease 0.9s;
+  line-height:1;
+  text-align:center;
+}
+#curtain.animate .curtain-main{opacity:1}
+
+.curtain-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(0.9rem,2.5vw,1.2rem);
+  color:rgba(245,234,214,0.5);
+  opacity:0;
+  transition:opacity 0.6s ease 1.3s;
+  margin-top:12px;
+  text-align:center;
+}
+#curtain.animate .curtain-sub{opacity:1}
+
+.curtain-date{
+  border:1px solid rgba(196,160,74,0.4);
+  padding:12px 36px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1rem,3vw,1.6rem);
+  letter-spacing:6px;
+  color:var(--gold2);
+  opacity:0;
+  transition:opacity 0.6s ease 1.6s;
+  margin-top:36px;
+}
+#curtain.animate .curtain-date{opacity:1}
+
+/* ══════════ TEXTURA / VINHETA ══════════ */
+.paper-bg::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(58,40,18,0.04) 28px,rgba(58,40,18,0.04) 29px);
+}
+.paper-bg::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(58,40,18,0.2) 100%);
+}
+
+/* ══════════ CAP 1 ══════════ */
+.album-cover{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:72px 24px 52px;
+  border-bottom:2px solid rgba(58,40,18,0.1);
+}
+.album-ribbon{
+  display:inline-block;
+  background:var(--red);
+  color:var(--paper);
+  font-family:'Caveat',cursive;
+  font-size:0.85rem;
+  letter-spacing:3px;
+  padding:5px 24px;
+  margin-bottom:24px;
+  transform:rotate(-0.4deg);
+}
+.album-title{
+  font-family:'Pinyon Script',cursive;
+  font-size:clamp(4rem,12vw,9rem);
+  color:var(--ink);
+  line-height:0.9;
+  margin-bottom:16px;
+}
+.album-subtitle{
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:1rem;
+  color:var(--faded);
+  letter-spacing:1px;
+  margin-bottom:20px;
+}
+.ornament{display:flex;align-items:center;gap:12px;max-width:360px;margin:20px auto}
+.orn-line{flex:1;height:1px;background:var(--aged)}
+.orn-c{font-size:1rem;color:var(--aged)}
+.album-daterange{
+  font-family:'Caveat',cursive;
+  font-size:1.2rem;
+  color:var(--ink2);
+  opacity:0.65;
+}
+
+/* PÁGINAS */
+.album-pages{
+  position:relative;z-index:1;
+  max-width:900px;margin:0 auto;
+  padding:40px 24px 40px;
+}
+.album-spread{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:44px;
+  margin-bottom:64px;
+  align-items:start;
+  opacity:0;transform:translateY(28px);
+  transition:opacity 0.8s ease,transform 0.8s ease;
+}
+.album-spread.vis{opacity:1;transform:translateY(0)}
+hr.nl{border:none;border-bottom:1px solid rgba(58,40,18,0.1);margin:0 0 64px}
+
+/* POLAROID */
+.pol-wrap{position:relative;display:block;width:100%}
+.polaroid{
+  background:#fff;
+  padding:10px 10px 40px;
+  box-shadow:3px 4px 14px rgba(58,40,18,0.22);
+  width:100%;
+  transform:rotate(var(--r,1.2deg));
+  transition:transform 0.4s ease,box-shadow 0.4s ease;
+}
+.polaroid:hover{transform:rotate(0) scale(1.03) translateY(-4px);box-shadow:6px 10px 28px rgba(58,40,18,0.28);position:relative;z-index:10}
+.pol-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;filter:sepia(12%) contrast(0.96)}
+.photo-empty{
+  width:100%;aspect-ratio:1;
+  background:linear-gradient(135deg,#e8dcc8,#d4c4a0);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.photo-empty svg{opacity:0.22;width:38px;height:38px}
+.photo-empty span{font-family:'Caveat',cursive;font-size:0.8rem;color:var(--ink2);opacity:0.45;text-align:center;line-height:1.4}
+.pol-caption{font-family:'Caveat',cursive;font-size:1rem;color:var(--ink2);text-align:center;margin-top:8px;line-height:1.3}
+.tape{position:absolute;background:var(--tape);border-radius:2px;z-index:5}
+.tape-t{top:-10px;left:50%;transform:translateX(-50%) rotate(-1deg);width:50px;height:18px}
+.tape-tl{top:-8px;left:8px;transform:rotate(-28deg);width:38px;height:15px}
+.tape-tr{top:-8px;right:8px;transform:rotate(28deg);width:38px;height:15px}
+.sticker{
+  position:absolute;
+  font-family:'Caveat',cursive;font-size:0.72rem;
+  background:var(--gold2);color:var(--sepia-dark);
+  padding:5px 12px;transform:rotate(var(--sr,-3deg));
+  z-index:6;box-shadow:1px 2px 5px rgba(58,40,18,0.18);
+}
+
+/* TEXTO */
+.page-ch{font-family:'Caveat',cursive;font-size:0.8rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:block}
+.page-h{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(1.7rem,4vw,2.6rem);color:var(--ink);line-height:1.1;margin-bottom:18px}
+.page-h em{font-style:italic;color:var(--sepia-mid)}
+.page-b{font-family:'IM Fell English',serif;font-size:0.98rem;line-height:1.9;color:var(--ink2);opacity:0.85}
+.page-b p{margin-bottom:12px}.page-b p:last-child{margin-bottom:0}
+.hq{font-family:'Caveat',cursive;font-size:1.2rem;color:var(--red);line-height:1.5;margin-top:18px;padding:12px 0 12px 14px;border-left:2px solid var(--red);opacity:0.85}
+
+/* TIMELINE STRIP */
+.tl-strip{position:relative;z-index:1;background:var(--kraft);border-top:1px solid var(--aged);border-bottom:1px solid var(--aged);padding:28px 24px}
+.tl-strip::before{content:'';position:absolute;top:50%;left:24px;right:24px;height:1px;background:repeating-linear-gradient(to right,var(--aged) 0,var(--aged) 8px,transparent 8px,transparent 16px);transform:translateY(-50%)}
+.tl-inner{max-width:860px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;gap:12px;position:relative;z-index:1}
+.tl-m{text-align:center;flex:1}
+.tl-dot{width:12px;height:12px;background:var(--red);border-radius:50%;margin:0 auto 8px;border:2px solid var(--paper)}
+.tl-label{font-family:'Caveat',cursive;font-size:0.82rem;color:var(--ink2);line-height:1.4}
+
+/* BOTÃO DE VIRADA */
+.flip-section{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:56px 24px 72px;
+  background:linear-gradient(to bottom,var(--paper),var(--kraft));
+}
+.flip-hint{
+  font-family:'IM Fell English',serif;
+  font-style:italic;
+  font-size:1rem;
+  color:var(--faded);
+  margin-bottom:28px;
+  display:block;
+}
+.flip-btn{
+  display:inline-block;
+  border:1px solid rgba(139,32,32,0.5);
+  background:none;
+  color:var(--red);
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;
+  font-style:italic;
+  letter-spacing:2px;
+  padding:16px 48px;
+  cursor:pointer;
+  transition:all 0.35s ease;
+  position:relative;
+  overflow:hidden;
+}
+.flip-btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:var(--red);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform 0.35s ease;
+  z-index:0;
+}
+.flip-btn:hover::before{transform:scaleX(1)}
+.flip-btn:hover{color:var(--paper);border-color:var(--red)}
+.flip-btn span{position:relative;z-index:1}
+.flip-arrow{
+  display:block;
+  margin-top:20px;
+  font-family:'Caveat',cursive;
+  font-size:0.8rem;
+  letter-spacing:3px;
+  color:var(--faded);
+  opacity:0.6;
+}
+
+/* ══════════ CAP 2 ══════════ */
+.cap2-header{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:80px 24px 56px;
+  border-bottom:1px solid rgba(58,40,18,0.1);
+}
+.cap2-eyebrow{font-family:'Caveat',cursive;font-size:0.8rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:block}
+.cap2-title{font-family:'Pinyon Script',cursive;font-size:clamp(3.5rem,10vw,7.5rem);color:var(--ink);line-height:0.95;margin-bottom:18px}
+.cap2-sub{font-family:'IM Fell English',serif;font-style:italic;font-size:1rem;color:var(--faded);max-width:460px;margin:0 auto;line-height:1.75}
+
+/* GRID SONHOS */
+.dreams-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:56px 24px}
+.dreams-intro{text-align:center;margin-bottom:44px}
+.dreams-intro p{font-family:'IM Fell English',serif;font-style:italic;font-size:1rem;color:var(--ink2);opacity:0.7;max-width:480px;margin:0 auto;line-height:1.8}
+.dreams-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:56px}
+.dream-frame{opacity:0;transform:translateY(22px);transition:opacity 0.7s ease,transform 0.7s ease}
+.dream-frame.vis{opacity:1;transform:translateY(0)}
+.dream-pol{background:#fff;padding:9px 9px 38px;box-shadow:2px 4px 14px rgba(58,40,18,0.16);transform:rotate(var(--r,0.8deg));transition:transform 0.4s ease}
+.dream-pol:hover{transform:rotate(0) scale(1.04) translateY(-4px)}
+.dream-img{width:100%;aspect-ratio:1;border:1px dashed rgba(58,40,18,0.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ede3d0,#e0d4bc)}
+.dream-icon{font-size:1.7rem;opacity:0.32}
+.dream-empty{font-family:'Caveat',cursive;font-size:0.78rem;letter-spacing:1px;color:var(--ink2);opacity:0.38;text-align:center;padding:0 6px}
+.dream-cap{font-family:'Caveat',cursive;font-size:1rem;color:var(--ink2);text-align:center;margin-top:8px;line-height:1.3}
+.dream-yr{font-family:'Caveat',cursive;font-size:0.78rem;color:var(--gold);text-align:center;margin-top:2px;opacity:0.7}
+
+/* TIMELINE FUTURO */
+.fut-tl{position:relative;z-index:1;background:var(--kraft);border-top:1px solid var(--aged);border-bottom:1px solid var(--aged);padding:44px 24px}
+.fut-tl-inner{max-width:780px;margin:0 auto;text-align:center}
+.fut-tl-label{font-family:'Caveat',cursive;font-size:0.78rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:28px;display:block}
+.fut-steps{display:flex;align-items:flex-start;position:relative}
+.fut-steps::before{content:'';position:absolute;top:10px;left:0;right:0;height:1px;background:var(--aged)}
+.fut-step{flex:1;text-align:center;position:relative;padding:0 6px}
+.fut-dot{width:20px;height:20px;border-radius:50%;margin:0 auto 10px;border:1px solid var(--aged);position:relative;z-index:1}
+.fut-dot.fill{background:var(--red);border-color:var(--red)}
+.fut-dot.empty{background:var(--paper2);border-color:var(--aged)}
+.fut-dot.gld{background:var(--gold2);border-color:var(--gold2)}
+.fut-lbl{font-family:'Caveat',cursive;font-size:0.85rem;color:var(--ink2);line-height:1.4}
+.fut-lbl.dim{opacity:0.38}
+
+/* FINAL */
+.cap2-final{position:relative;z-index:1;text-align:center;padding:72px 24px 96px}
+.final-script{font-family:'Pinyon Script',cursive;font-size:clamp(3rem,9vw,6.5rem);color:var(--ink);line-height:1;margin-bottom:22px}
+.final-body{font-family:'IM Fell English',serif;font-style:italic;font-size:1.05rem;color:var(--ink2);opacity:0.72;max-width:480px;margin:0 auto 36px;line-height:1.85}
+.final-names{font-family:'Pinyon Script',cursive;font-size:clamp(2rem,5vw,3.5rem);color:var(--sepia-mid);margin-bottom:10px}
+.final-date{font-family:'Cormorant Garamond',serif;font-size:0.9rem;letter-spacing:6px;color:var(--gold);opacity:0.8;text-transform:uppercase}
+.heart{display:inline-block;font-size:1.3rem;color:var(--red);margin-top:28px;animation:hb 2.2s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}14%{transform:scale(1.25)}28%{transform:scale(1)}42%{transform:scale(1.18)}70%{transform:scale(1)}}
+
+/* REVEAL UTIL */
+.rev{opacity:0;transform:translateY(28px);transition:opacity 0.8s ease,transform 0.8s ease}
+.rev.vis{opacity:1;transform:translateY(0)}
+
+@media(max-width:680px){
+  .album-spread{grid-template-columns:1fr;gap:28px}
+  .dreams-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .fut-steps{flex-wrap:wrap;gap:16px}
+  .fut-step{flex:0 0 45%}
+  .tl-inner{flex-wrap:wrap;gap:10px}
+  .tl-m{flex:0 0 45%}
+}
+@media(max-width:380px){.dreams-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     CORTINA DE TRANSIÇÃO
+═══════════════════════════════ -->
+<div id="curtain">
+  <div class="curtain-line-top"></div>
+  <span class="curtain-and">e a história continua</span>
+  <h2 class="curtain-main">Em Novembro...</h2>
+  <p class="curtain-sub">o capítulo mais bonito ainda está sendo escrito</p>
+  <div class="curtain-date">NOVEMBRO · 2026</div>
+  <div class="curtain-line-bot"></div>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 1 — ÁLBUM DO NAMORO
+═══════════════════════════════ -->
+<div id="screen1" class="screen paper-bg">
+
+  <div class="album-cover">
+    <div class="album-ribbon">álbum de fotografias</div>
+    <h1 class="album-title">Nossa História</h1>
+    <p class="album-subtitle">volume um &mdash; o namoro</p>
+    <div class="ornament"><div class="orn-line"></div><span class="orn-c">✦</span><div class="orn-line"></div></div>
+    <p class="album-daterange" id="date-range">carregando...</p>
+  </div>
+
+  <div class="album-pages">
+
+    <!-- spread 1 -->
+    <div class="album-spread">
+      <div>
+        <div class="pol-wrap">
+          <div class="tape tape-t"></div>
+          <div class="polaroid" style="--r:-2deg">
+            <!-- FOTO 1: substitua por <img class="pol-img" src="foto1.jpg" alt=""> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="pedido.jpeg" alt=""></span>
+            </div>
+          </div>
+          <p class="pol-caption">o dia que tudo começou ♡</p>
+          <div class="sticker" style="--sr:4deg;bottom:-10px;right:-6px">2024</div>
+        </div>
+      </div>
+      <div style="padding-top:20px">
+        <span class="page-ch">página um</span>
+        <h2 class="page-h">O nosso dia <em>27</em></h2>
+        <div class="page-b">
+          <p>Tem coisas que a gente não prevê. Aquele dia chegou sem avisar, e você estava lá, do jeito mais simples e bonito que eu poderia ter.</p>
+          <p>E mesmo nervoso e esquecendo o bolo, eu consegui realizar o pedido (com a ajuda da Mavi KKKK)</p>
+          <p>Minha vida ganhou uma cor naquele momento que eu nem sabia que estava faltando.</p>
+        </div>
+        <blockquote class="hq">"Você chegou do nada<br>e ficou pra sempre."</blockquote>
+      </div>
+    </div>
+
+    <hr class="nl">
+
+    <!-- spread 2 -->
+    <div class="album-spread rev">
+      <div style="padding-top:12px">
+        <span class="page-ch">página dois</span>
+        <h2 class="page-h">Jesus é a minha principal certeza que é <em>VOCÊ</em></h2>
+        <div class="page-b">
+          <p>Há inumeros momentos que amo te observar, mas sem duvidas </p>
+          <p>o que eu mais amo é você adorando ao senhor .</p>
+          <p>e de todas as qualidades sua que eu posso amar, ver Jesus em você é a mais linda</p>
+          <p>E sem duvidas ver o seu amor por Ele é o que me faz ter a certeza que você é a mulher da minha vida</p>
+        </div>
+        <blockquote class="hq">"Eu amo amar e observar o<br>Jesus que há em você."</blockquote>
+      </div>
+      <div>
+        <div class="pol-wrap">
+          <div class="tape tape-tl"></div><div class="tape tape-tr"></div>
+          <div class="polaroid" style="--r:2.5deg">
+            <!-- FOTO 2: <img class="pol-img" src="foto2.jpg" alt=""> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="adorando.png" alt=""></span>
+            </div>
+          </div>
+          <p class="pol-caption">momentos preferidos ♡</p>
+        </div>
+      </div>
+    </div>
+
+    <hr class="nl">
+
+    <!-- spread 3 — duas fotos -->
+    <div class="album-spread rev">
+      <div>
+        <div class="pol-wrap">
+          <div class="tape tape-t"></div>
+          <div class="polaroid" style="--r:-1.5deg">
+            <!-- FOTO 3: <img class="pol-img" src="foto3.jpg" alt=""> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="suabeleza2.jpeg" alt="a sua beleza"></span>
+            </div>
+          </div>
+          <p class="pol-caption">A sua beleza INDESCRITIVEL</p>
+        </div>
+      </div>
+      <div>
+        <div class="pol-wrap" style="margin-top:30px">
+          <div class="tape tape-t" style="transform:translateX(-40%) rotate(2deg)"></div>
+          <div class="polaroid" style="--r:3deg">
+            <!-- FOTO 4: <img class="pol-img" src="foto4.jpg" alt=""> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="suabeleza1.jpeg" alt="o seu sorriso"></span>
+            </div>
+          </div>
+          <p class="pol-caption"> O seu sorriso ♡</p>
+          <div class="sticker" style="--sr:-5deg;top:-8px;left:-8px">fav ♥</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="nl">
+
+    <!-- spread 4 — motivos -->
+    <div class="album-spread rev">
+      <div>
+        <div class="pol-wrap">
+          <div class="tape tape-t"></div>
+          <div class="polaroid" style="--r:1deg">
+            <!-- FOTO 5: <img class="pol-img" src="foto5.jpg" alt=""> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="agente.jpeg" alt="motivos para amar"></span>
+            </div>
+          </div>
+          <p class="pol-caption">a gente ♡</p>
+        </div>
+      </div>
+      <div style="padding-top:12px">
+        <span class="page-ch">por que te amo</span>
+        <h2 class="page-h">Só alguns <em>motivos</em></h2>
+        <div class="page-b" style="font-family:'Caveat',cursive;font-size:1.05rem;line-height:2.1">
+          <p>✦ Suas dancinha esquesitas e engraçadas</p>
+          <p>✦ Como você cuida de quem ama, sem medir</p>
+          <p>✦ O jeito que você me faz querer ser melhor</p>
+          <p>✦ A paz que existe do seu lado</p>
+          <p>✦ Você. Exatamente do jeito que você é.</p>
+        </div>
+      </div>
+    </div>
+
+    <hr class="nl">
+
+    <!-- spread 5 — rolês favoritos -->
+    <div class="album-spread rev">
+      <div>
+        <div class="pol-wrap">
+          <div class="tape tape-t"></div>
+          <div class="polaroid" style="--r:-2deg">
+            <!-- FOTO 6: <img class="pol-img" src="foto6.jpg" alt="hambúrguer"> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="burguerhouse.jpeg" alt="nossa hamburgueria favorita"></span>
+            </div>
+          </div>
+          <p class="pol-caption">nossa hamburgueria favorita 🍔</p>
+        </div>
+      </div>
+      <div style="padding-top:16px">
+        <span class="page-ch">nossos rolês</span>
+        <h2 class="page-h">Nossos Rolês <em>Favoritos</em></h2>
+        <div class="page-b" style="font-family:'Caveat',cursive;font-size:1.08rem;line-height:2.2">
+          <p>Nossa hamburgueria,  A LENDA BURGUER HOUSE <br> e até os mesmo hambuguers de sempre, só não posso esquecer de pedir o de rucula sem barbecue KKKK</p>
+          <p>Cineminhaaaa, pipoca e o filme que<br>às vezes é bem ruim, mas na maioria das vezes rola POUCAS lagrimas</p>
+          <p> Piquenique no poli, lençol no chão,<br>céu em cima e a melhor companhia do mundo</p>
+        </div>
+        <blockquote class="hq">"Com você, qualquer programa<br>vira o favorito."</blockquote>
+      </div>
+    </div>
+
+    <!-- spread 6 — cinema -->
+    <div class="album-spread rev" style="margin-top:-20px">
+      <div style="padding-top:12px">
+        <div class="pol-wrap" style="margin-top:40px">
+          <div class="tape tape-tl"></div><div class="tape tape-tr"></div>
+          <div class="polaroid" style="--r:2deg">
+            <!-- FOTO 7: <img class="pol-img" src="foto7.jpg" alt="cinema"> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="cineminha.jpeg" alt="no cinema"></span>
+            </div>
+          </div>
+          <p class="pol-caption">no cineminha 🎬</p>
+        </div>
+      </div>
+      <div>
+        <div class="pol-wrap" style="margin-top:20px">
+          <div class="tape tape-t" style="transform:translateX(-45%) rotate(1.5deg)"></div>
+          <div class="polaroid" style="--r:-2.5deg">
+            <!-- FOTO 8: <img class="pol-img" src="foto8.jpg" alt="piquenique"> -->
+            <div class="photo-empty">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#5c3d1e" stroke-width="1.2"><rect x="4" y="6" width="32" height="24" rx="2"/><circle cx="20" cy="18" r="6"/><path d="M4 30l8-7 6 5 5-4 8 9"/></svg>
+              <span><img class="pol-img" src="poli.jpeg" alt="piquenique no poliesportivo"></span>
+            </div>
+          </div>
+          <p class="pol-caption">piquenique no polizinho 🧺</p>
+          <div class="sticker" style="--sr:5deg;bottom:-10px;left:-8px">favorito ♥</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- timeline namoro -->
+  <div class="tl-strip rev">
+    <div class="tl-inner">
+      <div class="tl-m"><div class="tl-dot"></div><p class="tl-label">Primeiro<br>encontro</p></div>
+      <div class="tl-m"><div class="tl-dot"></div><p class="tl-label">Primeiro<br>beijo</p></div>
+      <div class="tl-m"><div class="tl-dot"></div><p class="tl-label">Primeira<br>viagem</p></div>
+      <div class="tl-m"><div class="tl-dot"></div><p class="tl-label">Nosso<br>dia</p></div>
+      <div class="tl-m"><div class="tl-dot" style="background:var(--gold2);border-color:var(--gold2)"></div><p class="tl-label" style="color:var(--gold);font-weight:700">Novembro<br>2025 ✦</p></div>
+    </div>
+  </div>
+
+  <!-- BOTÃO DE VIRADA -->
+  <div class="flip-section rev">
+    <span class="flip-hint">chegou a hora do próximo capítulo...</span>
+    <button class="flip-btn" id="flip-btn">
+      <span>E a história continua →</span>
+    </button>
+    <span class="flip-arrow">clique para virar a página</span>
+  </div>
+
+</div><!-- /screen1 -->
+
+
+<!-- ═══════════════════════════════
+     TELA 2 — O FUTURO
+═══════════════════════════════ -->
+<div id="screen2" class="screen paper-bg">
+
+  <div style="position:relative;z-index:1;padding:24px 24px 0">
+    <button onclick="voltarCap1()" style="background:none;border:none;cursor:pointer;font-family:'Caveat',cursive;font-size:0.95rem;color:var(--faded);letter-spacing:1px;display:flex;align-items:center;gap:6px;opacity:0.6;transition:opacity 0.3s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'">
+      ← voltar ao álbum do namoro
+    </button>
+  </div>
+
+  <div class="cap2-header rev">
+    <span class="cap2-eyebrow">volume dois</span>
+    <h2 class="cap2-title">O Que Vem<br>Por Aí</h2>
+    <p class="cap2-sub">Essas fotos ainda estão em branco, porque essa parte da história ainda vamos escrever juntos.</p>
+  </div>
+
+  <div class="dreams-section">
+    <div class="dreams-intro rev">
+      <p>Cada moldura vazia é uma promessa. Um sonho que eu quero viver ao seu lado.</p>
+    </div>
+    <div class="dreams-grid">
+      <div class="dream-frame" style="transition-delay:0s">
+        <div class="dream-pol" style="--r:-2deg">
+          <div class="dream-img"><span class="dream-icon">💒</span><p class="dream-empty">em branco<br>por enquanto...</p></div>
+        </div>
+        <p class="dream-cap">Nossa festa de casamento</p>
+        <p class="dream-yr">novembro 2026</p>
+      </div>
+      <div class="dream-frame" style="transition-delay:0.1s">
+        <div class="dream-pol" style="--r:1.5deg">
+          <div class="dream-img"><span class="dream-icon">🏡</span><p class="dream-empty">em branco<br>por enquanto...</p></div>
+        </div>
+        <p class="dream-cap">Nossa primeira casa</p>
+        <p class="dream-yr">logo logo</p>
+      </div>
+      <div class="dream-frame" style="transition-delay:0.2s">
+        <div class="dream-pol" style="--r:-1deg">
+          <div class="dream-img"><span class="dream-icon">🐾</span><p class="dream-empty">em branco<br>por enquanto...</p></div>
+        </div>
+        <p class="dream-cap">Nosso primeiro cachorro</p>
+        <p class="dream-yr">em breve ♡</p>
+      </div>
+      <div class="dream-frame" style="transition-delay:0.3s">
+        <div class="dream-pol" style="--r:2.5deg">
+          <div class="dream-img"><span class="dream-icon">✈️</span><p class="dream-empty">em branco<br>por enquanto...</p></div>
+        </div>
+        <p class="dream-cap">Nossa lua de mel</p>
+        <p class="dream-yr">novembro 2026</p>
+      </div>
+      <div class="dream-frame" style="transition-delay:0.4s">
+        <div class="dream-pol" style="--r:-2.5deg">
+          <div class="dream-img"><span class="dream-icon">🚗</span><p class="dream-empty">em branco<br>por enquanto...</p></div>
+        </div>
+        <p class="dream-cap">Nosso primeiro carro</p>
+        <p class="dream-yr">um dia desses</p>
+      </div>
+      <div class="dream-frame" style="transition-delay:0.5s">
+        <div class="dream-pol" style="--r:1deg">
+          <div class="dream-img"><span class="dream-icon">👶</span><p class="dream-empty">em branco<br>por enquanto...</p></div>
+        </div>
+        <p class="dream-cap">Nossa família</p>
+        <p class="dream-yr">quando Deus quiser</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- timeline futuro -->
+  <div class="fut-tl rev">
+    <div class="fut-tl-inner">
+      <span class="fut-tl-label">nossa jornada</span>
+      <div class="fut-steps">
+        <div class="fut-step"><div class="fut-dot fill"></div><p class="fut-lbl">Nos conhecemos</p></div>
+        <div class="fut-step"><div class="fut-dot fill"></div><p class="fut-lbl">Namoramos</p></div>
+        <div class="fut-step"><div class="fut-dot gld"></div><p class="fut-lbl" style="color:var(--gold);font-weight:700">Casamento<br>nov. 2025</p></div>
+        <div class="fut-step"><div class="fut-dot empty"></div><p class="fut-lbl dim">Nossa casa</p></div>
+        <div class="fut-step"><div class="fut-dot empty"></div><p class="fut-lbl dim">Nossa família</p></div>
+        <div class="fut-step"><div class="fut-dot empty"></div><p class="fut-lbl dim">Para sempre</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap2-final rev">
+    <div class="ornament" style="margin-bottom:44px"><div class="orn-line"></div><span class="orn-c">✦</span><div class="orn-line"></div></div>
+    <p class="final-script">Sim, eu quero.</p>
+    <p class="final-body">Não só em novembro, na frente de todo mundo.<br>Mas todos os dias, nas pequenas coisas,<br>nas escolhas difíceis, em cada capítulo<br>que ainda vamos escrever.</p>
+    <p class="final-names">Matheus &amp; [Debora]</p>
+    <p class="final-date">Novembro · 2026</p>
+    <span class="heart">♥</span>
+  </div>
+
+</div><!-- /screen2 -->
+
+<script>
+/* ── CONFIG ── */
+const INICIO = new Date('2024-04-28'); // <— troque pela data real do namoro
+
+/* contagem */
+const dias = Math.floor((new Date() - INICIO) / 86400000);
+const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const d = INICIO;
+document.getElementById('date-range').textContent =
+  `desde ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()} · ${dias} dias juntos`;
+
+/* ── REVEAL POR SCROLL ── */
+function setupReveal(screenEl){
+  const els = screenEl.querySelectorAll('.rev, .album-spread, .dream-frame');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting) e.target.classList.add('vis')});
+  },{root:screenEl,threshold:0.08});
+  els.forEach(el=>obs.observe(el));
+}
+setupReveal(document.getElementById('screen1'));
+
+/* ── VOLTAR PRA TELA 1 ── */
+window.voltarCap1 = function(){
+  const curtain = document.getElementById('curtain');
+  const s1 = document.getElementById('screen1');
+  const s2 = document.getElementById('screen2');
+
+  curtain.style.transition='opacity 0.5s ease';
+  curtain.style.opacity='1';
+  curtain.style.pointerEvents='auto';
+
+  setTimeout(()=>{
+    s2.classList.remove('active');
+    s2.style.opacity='0';
+    s2.style.pointerEvents='none';
+    s1.style.opacity='1';
+    s1.style.pointerEvents='auto';
+    s1.scrollTop = 0;
+  }, 600);
+
+  setTimeout(()=>{
+    curtain.style.transition='opacity 0.6s ease';
+    curtain.style.opacity='0';
+    curtain.style.pointerEvents='none';
+    curtain.classList.remove('animate');
+  }, 1000);
+}
+
+/* ── VIRADA DE PÁGINA ── */
+document.getElementById('flip-btn').addEventListener('click',()=>{
+  const curtain = document.getElementById('curtain');
+  const s1 = document.getElementById('screen1');
+  const s2 = document.getElementById('screen2');
+
+  /* 1 — fade in da cortina */
+  curtain.style.transition='opacity 0.6s ease';
+  curtain.style.opacity='1';
+  curtain.style.pointerEvents='auto';
+
+  setTimeout(()=>{
+    /* 2 — animações internas da cortina */
+    curtain.classList.add('animate');
+  }, 100);
+
+  setTimeout(()=>{
+    /* 3 — ativa tela 2 por baixo */
+    s2.classList.add('active');
+    s2.scrollTop = 0;
+    setupReveal(s2);
+  }, 2600);
+
+  setTimeout(()=>{
+    /* 4 — fade out da cortina */
+    curtain.style.transition='opacity 0.8s ease';
+    curtain.style.opacity='0';
+    curtain.style.pointerEvents='none';
+    s1.style.opacity='0';
+    s1.style.pointerEvents='none';
+  }, 3200);
+});
+</script>
+</body>
+</html>
